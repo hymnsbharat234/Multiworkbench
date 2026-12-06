@@ -2,6 +2,12 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+The frontend defaults to the deployed backend at `https://multiworkbench.onrender.com/api`.
+To use another backend, set `NEXT_PUBLIC_API_URL` to its API base URL before starting
+the development server or building the application. Restart the development server
+after changing this value. For a deployed frontend, configure the backend's
+`CLIENT_ORIGIN` to match the frontend's origin so browser requests are allowed.
+
 First, run the development server:
 
 ```bash
