@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 
 import multer from "multer";
 import { ZodError } from "zod";
+import { ApiError } from "../utils/api-error.js";
 
 export function notFoundMiddleware(req: Request, res: Response): void {
   res.status(404).json({
@@ -16,6 +17,14 @@ export function errorMiddleware(
   res: Response,
   _next: NextFunction,
 ): void {
+  if (error instanceof ApiError) {
+    res.status(error.status).json({
+      success: false,
+      message: error.message,
+    });
+    return;
+  }
+
   console.error("API Error:", error);
 
   if (error instanceof ZodError) {

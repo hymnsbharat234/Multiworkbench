@@ -12,6 +12,7 @@ import { chunkDocument } from "./chunking.service.js";
 import { uploadDirectoryPath } from "../middleware/upload.middleware.js";
 
 import { AnalysisModel } from "../models/analysis.model.js";
+import { ApiError } from "../utils/api-error.js";
 function validateFileSignature(header: Buffer, extension: string): void {
   const isPdf =
     extension === ".pdf" && header.subarray(0, 5).toString() === "%PDF-";
@@ -162,7 +163,8 @@ export async function deleteDocument(id: string) {
   });
 
   if (linkedAnalysis) {
-    throw new Error(
+    throw new ApiError(
+      409,
       "This document is referenced by saved analyses. Delete the linked analyses before deleting this document.",
     );
   }
