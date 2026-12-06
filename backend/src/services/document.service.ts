@@ -11,6 +11,7 @@ import { chunkDocument } from "./chunking.service.js";
 
 import { uploadDirectoryPath } from "../middleware/upload.middleware.js";
 
+import { AnalysisModel } from "../models/analysis.model.js";
 function validateFileSignature(header: Buffer, extension: string): void {
   const isPdf =
     extension === ".pdf" && header.subarray(0, 5).toString() === "%PDF-";
@@ -145,11 +146,25 @@ export async function getDocuments(page = 1, limit = 20, status?: string) {
   };
 }
 
-export async function deleteDocument(documentId: string) {
-  const document = await DocumentModel.findById(documentId);
+export async function deleteDocument(id: string) {
+  if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+    throw new Error("Invalid document ID");
+  }
+
+  const document = await DocumentModel.findById(id);
 
   if (!document) {
     throw new Error("Document not found");
+  }
+
+  const linkedAnalysis = await AnalysisModel.exists({
+    documentIds: document._id,
+  });
+
+  if (linkedAnalysis) {
+    throw new Error(
+      "This document is referenced by saved analyses. Delete the linked analyses before deleting this document.",
+    );
   }
 
   const filePath = path.join(
@@ -157,11 +172,52 @@ export async function deleteDocument(documentId: string) {
     path.basename(document.storedName),
   );
 
-  await fs.unlink(filePath).catch(() => undefined);
+  await DocumentModel.deleteOne({ _id: document._id });
 
-  await document.deleteOne();
+  try {
+    await fs.unlink(filePath);
+  } catch (error) {
+    console.error("Could not remove uploaded file:", error);
+  }
 
   return {
     message: "Document deleted successfully",
+    id: document._id.toString(),
+  };
+}
+
+export async function getDocumentById(id: string) {
+  if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+    throw new Error("Invalid document ID");
+  }
+
+  const document = await DocumentModel.findById(id)
+    .select(
+      "originalName mimeType fileSize extractedText pageCount chunks status errorMessage createdAt updatedAt",
+    )
+    .lean();
+
+  if (!document) {
+    throw new Error("Document not found");
+  }
+
+  return {
+    id: document._id.toString(),
+    filename: document.originalName,
+    mimeType: document.mimeType,
+    fileSize: document.fileSize,
+    status: document.status,
+    extractedText: document.extractedText,
+    characterCount: document.extractedText.length,
+    pageCount: document.pageCount,
+    chunks: document.chunks.map((chunk) => ({
+      chunkIndex: chunk.chunkIndex,
+      startOffset: chunk.startOffset,
+      endOffset: chunk.endOffset,
+      characterCount: chunk.text.length,
+    })),
+    errorMessage: document.errorMessage,
+    createdAt: document.createdAt,
+    updatedAt: document.updatedAt,
   };
 }

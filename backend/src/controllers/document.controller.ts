@@ -4,6 +4,7 @@ import {
   uploadDocuments,
   getDocuments,
   deleteDocument,
+  getDocumentById,
 } from "../services/document.service.js";
 
 import {
@@ -78,6 +79,25 @@ export async function deleteDocumentController(
     res.status(200).json({
       success: true,
       message: result.message,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getDocumentController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const params = documentIdSchema.parse(req.params);
+
+    const document = await getDocumentById(params.documentId);
+
+    res.status(200).json({
+      success: true,
+      data: document,
     });
   } catch (error) {
     next(error);

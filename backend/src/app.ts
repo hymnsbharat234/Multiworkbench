@@ -6,6 +6,9 @@ import morgan from "morgan";
 import { env } from "./config/env.js";
 
 import documentRoutes from "./routes/document.routes.js";
+import analysisRoutes from "./routes/analysis.routes.js";
+import settingsRoutes from "./routes/settings.routes.js";
+import documentExtractionRoutes from "./routes/document-extraction.routes.js";
 
 import {
   notFoundMiddleware,
@@ -48,6 +51,9 @@ app.get("/api/health", (_req, res) => {
 
 // API routes
 app.use("/api/documents", documentRoutes);
+app.use("/api/analyses", analysisRoutes);
+app.use("/api/settings", settingsRoutes);
+app.use("/api/document-extractions", documentExtractionRoutes);
 
 // Handle unknown routes
 app.use(notFoundMiddleware);
