@@ -12,19 +12,10 @@ import {
   BrainCircuit,
 } from "lucide-react";
 
-import { useAnalyses, useDeleteAnalysis } from "@/hooks/analysis/use-analyses";
+import { useAnalyses, useDeleteAnalysis } from "@/hooks/analysis/use-analysis";
+import type { AnalysisResult } from "@/types/analysis.types";
 
-interface HistoryItem {
-  id?: string;
-  _id?: string;
-  instruction: string;
-  summary?: string;
-  mode?: "mock" | "openai";
-  createdAt: string;
-  findings?: Array<unknown>;
-  findingsCount?: number;
-  documentIds?: Array<unknown>;
-}
+const EMPTY_ANALYSES: AnalysisResult[] = [];
 
 function formatDate(value: string) {
   const date = new Date(value);
@@ -44,8 +35,7 @@ export default function AnalysisHistory() {
   const { data, isLoading, isError, error } = useAnalyses();
   const deleteMutation = useDeleteAnalysis();
 
-  // Supports both MongoDB's _id and the frontend's normalized id.
-  const analyses = (data?.analyses ?? []) as HistoryItem[];
+  const analyses = data ?? EMPTY_ANALYSES;
 
   const filteredAnalyses = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -63,8 +53,8 @@ export default function AnalysisHistory() {
     });
   }, [analyses, search, providerFilter]);
 
-  const handleDelete = (analysis: HistoryItem) => {
-    const id = analysis.id ?? analysis._id;
+  const handleDelete = (analysis: AnalysisResult) => {
+    const id = analysis.id;
     if (!id) return;
 
     const confirmed = window.confirm(
@@ -169,13 +159,12 @@ export default function AnalysisHistory() {
 
           <div className="divide-y divide-gray-100">
             {filteredAnalyses.map((analysis, index) => {
-              const id = analysis.id ?? analysis._id ?? "";
-              const findingsCount =
-                analysis.findingsCount ?? analysis.findings?.length ?? 0;
+              const id = analysis.id;
+              const findingsCount = analysis.findings.length;
 
               return (
                 <div
-                  key={id || `${analysis.createdAt}-${index}`}
+                  key={id || `${analysis.generatedAt}-${index}`}
                   className="grid gap-3 px-5 py-4 md:grid-cols-[minmax(0,2fr)_120px_100px_150px_100px] md:items-center md:gap-4">
                   <div className="min-w-0">
                     <div className="flex items-start gap-3">
@@ -214,7 +203,7 @@ export default function AnalysisHistory() {
                   </div>
 
                   <div className="text-xs text-gray-500">
-                    {formatDate(analysis.createdAt)}
+                    {formatDate(analysis.generatedAt)}
                   </div>
 
                   <div className="flex items-center gap-2 md:justify-end">

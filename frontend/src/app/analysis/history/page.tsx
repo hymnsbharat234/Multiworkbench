@@ -189,7 +189,7 @@ export default function AnalysisHistoryPage() {
 
                   <div className="flex shrink-0 gap-2">
                     <Link
-                      href={`/analysis/history/${encodeURIComponent(analysis.id)}`}
+                      href={`/analysis/${encodeURIComponent(analysis.id)}`}
                       className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
                       View details
                     </Link>

@@ -1,4 +1,4 @@
-import { apiClient } from "./client";
+import { API_URL, ApiError, apiClient } from "./client";
 import type {
   AnalysisResult,
   CreateAnalysisInput,
@@ -104,4 +104,28 @@ export async function getAnalysisById(
 
 export async function deleteAnalysis(analysisId: string): Promise<void> {
   await apiClient.delete(`/analyses/${encodeURIComponent(analysisId)}`);
+}
+
+export async function exportAnalysis(
+  analysisId: string,
+  format: "json" | "csv",
+): Promise<void> {
+  const response = await fetch(
+    `${API_URL}/analyses/${encodeURIComponent(analysisId)}/export?format=${format}`,
+  );
+
+  if (!response.ok) {
+    const result = await response.json().catch(() => null);
+    throw new ApiError(result?.message || `Export failed: ${response.status}`, response.status);
+  }
+
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `analysis-${analysisId}.${format}`;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
 }

@@ -1,5 +1,5 @@
 import DashboardShell from "@/components/layout/dashboard-shell";
-import AnalysisWorkspace from "@/components/analysis/analysis-workspace";
+import { AnalysisWorkspace } from "@/components/analysis/analysis-workspace";
 
 export default function AnalysisPage() {
   return (

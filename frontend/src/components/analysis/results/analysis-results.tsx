@@ -10,24 +10,25 @@ import {
   BrainCircuit,
   ArrowLeft,
   LoaderCircle,
-  Copy,
   Check,
 } from "lucide-react";
 
-import type { AnalysisResult } from "@/types/analysis.types";
+import type { AnalysisEvidence, AnalysisFinding, AnalysisResult } from "@/types/analysis.types";
 
-import { useAnalysis } from "@/hooks/analysis/use-analyses";
-import { analysisApi } from "@/lib/api/analysis.api";
+import { useAnalysis } from "@/hooks/analysis/use-analysis";
+import { exportAnalysis } from "@/lib/api/analysis.api";
 
 import { filterFindings, getFindingStats } from "./finding-utils";
 
 import FindingCard from "./finding-card";
 import ResultsToolbar from "./results-toolbar";
-import DocumentPreview from "@/components/documents/document-preview";
+import { DocumentPreviewDialog } from "@/components/documents/document-preview-dialog";
 
 interface AnalysisResultsProps {
   analysisId: string;
 }
+
+const EMPTY_FINDINGS: AnalysisFinding[] = [];
 
 function StatCard({
   label,
@@ -64,7 +65,7 @@ function buildCopyText(analysis: AnalysisResult): string {
     "",
     `Instruction: ${analysis.instruction}`,
     `AI Provider: ${analysis.mode}`,
-    `Created: ${new Date(analysis.createdAt).toLocaleString()}`,
+    `Created: ${new Date(analysis.generatedAt).toLocaleString()}`,
     "",
     "SUMMARY",
     analysis.summary,
@@ -97,15 +98,15 @@ export default function AnalysisResults({ analysisId }: AnalysisResultsProps) {
   const [category, setCategory] = useState("");
   const [severity, setSeverity] = useState("");
   const [search, setSearch] = useState("");
-  const [previewId, setPreviewId] = useState<string | null>(null);
+  const [previewSource, setPreviewSource] = useState<AnalysisEvidence | null>(null);
   const [copying, setCopying] = useState(false);
   const [copied, setCopied] = useState(false);
   const [actionError, setActionError] = useState("");
   const [exporting, setExporting] = useState(false);
 
-  const analysis = query.data as AnalysisResult | undefined;
+  const analysis = query.data;
 
-  const findings = analysis?.findings ?? [];
+  const findings = analysis?.findings ?? EMPTY_FINDINGS;
 
   const stats = useMemo(() => getFindingStats(findings), [findings]);
 
@@ -139,7 +140,7 @@ export default function AnalysisResults({ analysisId }: AnalysisResultsProps) {
     setActionError("");
 
     try {
-      await analysisApi.export(analysisId, format);
+      await exportAnalysis(analysisId, format);
     } catch (error) {
       setActionError(error instanceof Error ? error.message : "Export failed.");
     } finally {
@@ -237,7 +238,7 @@ export default function AnalysisResults({ analysisId }: AnalysisResultsProps) {
           <span>
             Created:{" "}
             <strong className="text-slate-700">
-              {new Date(analysis.createdAt).toLocaleString()}
+              {new Date(analysis.generatedAt).toLocaleString()}
             </strong>
           </span>
         </div>
@@ -340,17 +341,18 @@ export default function AnalysisResults({ analysisId }: AnalysisResultsProps) {
                 key={`${finding.category}-${finding.title}-${index}`}
                 finding={finding}
                 index={index}
-                onOpenSource={setPreviewId}
+                onOpenSource={setPreviewSource}
               />
             ))}
           </div>
         )}
       </div>
 
-      {previewId && (
-        <DocumentPreview
-          documentId={previewId}
-          onClose={() => setPreviewId(null)}
+      {previewSource && (
+        <DocumentPreviewDialog
+          documentId={previewSource.documentId}
+          filename={previewSource.filename}
+          onClose={() => setPreviewSource(null)}
         />
       )}
     </div>

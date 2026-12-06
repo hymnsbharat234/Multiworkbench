@@ -8,14 +8,14 @@ import {
   Lightbulb,
 } from "lucide-react";
 
-import type { Finding } from "@/types/analysis.types";
+import type { AnalysisEvidence, AnalysisFinding } from "@/types/analysis.types";
 
 import { categoryLabels, severityStyles } from "./finding-utils";
 
 interface FindingCardProps {
-  finding: Finding;
+  finding: AnalysisFinding;
   index: number;
-  onOpenSource: (documentId: string) => void;
+  onOpenSource: (source: AnalysisEvidence) => void;
 }
 
 export default function FindingCard({
@@ -104,14 +104,14 @@ export default function FindingCard({
 
                   <button
                     type="button"
-                    onClick={() => onOpenSource(source.documentId)}
+                    onClick={() => onOpenSource(source)}
                     className="w-fit text-xs font-semibold text-blue-600 hover:text-blue-700">
                     Open document
                   </button>
                 </div>
 
                 <blockquote className="mt-3 border-l-2 border-blue-300 pl-3 text-sm leading-6 text-slate-600">
-                  "{source.quote}"
+                  &ldquo;{source.quote}&rdquo;
                 </blockquote>
 
                 {source.pageNumber && (

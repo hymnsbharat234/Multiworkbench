@@ -1,7 +1,7 @@
 import type {
   FindingCategory,
   FindingSeverity,
-  Finding,
+  AnalysisFinding,
 } from "@/types/analysis.types";
 
 export const categoryLabels: Record<FindingCategory, string> = {
@@ -18,7 +18,7 @@ export const severityStyles: Record<FindingSeverity, string> = {
   high: "bg-red-50 text-red-700",
 };
 
-export function getFindingStats(findings: Finding[]) {
+export function getFindingStats(findings: AnalysisFinding[]) {
   return {
     total: findings.length,
 
@@ -38,11 +38,11 @@ export function getFindingStats(findings: Finding[]) {
 }
 
 export function filterFindings(
-  findings: Finding[],
+  findings: AnalysisFinding[],
   category: string,
   severity: string,
   search: string,
-): Finding[] {
+): AnalysisFinding[] {
   return findings.filter((finding) => {
     const categoryMatch = !category || finding.category === category;
 

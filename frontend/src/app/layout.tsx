@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
 import { QueryProvider } from "@/providers/query-provider";
 import DashboardShell from "@/components/layout/dashboard-shell";
 
@@ -32,7 +33,9 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <QueryProvider>
-          <DashboardShell>{children}</DashboardShell>
+          <Suspense fallback={<div className="min-h-screen bg-gray-50" />}>
+            <DashboardShell>{children}</DashboardShell>
+          </Suspense>
         </QueryProvider>
       </body>
     </html>

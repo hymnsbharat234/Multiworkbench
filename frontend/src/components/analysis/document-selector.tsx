@@ -12,11 +12,7 @@ export default function DocumentSelector({
   selectedIds,
   onChange,
 }: DocumentSelectorProps) {
-  const query = useDocuments({
-    page: 1,
-    limit: 50,
-    status: "processed",
-  });
+  const query = useDocuments();
 
   function toggleDocument(id: string) {
     if (selectedIds.includes(id)) {
@@ -48,7 +44,9 @@ export default function DocumentSelector({
     );
   }
 
-  const documents = query.data?.documents ?? [];
+  const documents = (query.data ?? []).filter(
+    (document) => document.status === "processed",
+  );
 
   if (documents.length === 0) {
     return (
@@ -105,8 +103,6 @@ export default function DocumentSelector({
 
                 <p className="text-xs text-slate-500">
                   {(document.fileSize / 1024).toFixed(1)} KB
-                  {" · "}
-                  {document.characterCount ?? 0} characters
                 </p>
               </div>
 
