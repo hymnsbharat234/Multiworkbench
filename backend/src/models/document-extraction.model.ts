@@ -1,4 +1,5 @@
 import mongoose, { Schema, type Model } from "mongoose";
+import type { EvidenceType, FindingCategory, FindingSeverity } from "../types/analysis.types.js";
 
 const extractionEvidenceSchema = new Schema(
   {
@@ -120,11 +121,11 @@ export interface IDocumentExtraction extends mongoose.Document {
   filename: string;
   summary: string;
   findings: Array<{
-    category: string;
+    category: FindingCategory;
     title: string;
     detail: string;
-    severity: string;
-    evidenceType: string;
+    severity: FindingSeverity;
+    evidenceType: EvidenceType;
     sources: Array<{
       documentId: mongoose.Types.ObjectId;
       filename: string;
