@@ -93,10 +93,10 @@ export function DocumentExtractionDashboard({
   const documentIds = useMemo(() => documents.map(getDocumentId), [documents]);
 
   const extractionQueries = useQueries({
-    queries: documentIds.map((documentId) => ({
+    queries: documentIds.map((documentId, index) => ({
       queryKey: ["document-extractions", documentId],
       queryFn: () => getDocumentExtraction(documentId),
-      enabled: Boolean(documentId),
+      enabled: Boolean(documentId) && documents[index].status === "processed",
       retry: false,
       refetchInterval: 15000,
       staleTime: 0,
@@ -115,7 +115,16 @@ export function DocumentExtractionDashboard({
       completionPercentage: 0,
     };
 
-    extractionQueries.forEach((query) => {
+    extractionQueries.forEach((query, index) => {
+      const documentStatus = documents[index].status;
+      if (documentStatus === "failed" || documentStatus === "unreadable") {
+        result.failed += 1;
+        return;
+      }
+      if (documentStatus !== "processed") {
+        result.pending += 1;
+        return;
+      }
       if (query.isPending || query.isLoading) {
         return;
       }
@@ -149,10 +158,10 @@ export function DocumentExtractionDashboard({
         : 0;
 
     return result;
-  }, [documents.length, extractionQueries]);
+  }, [documents, extractionQueries]);
 
   const isLoading = extractionQueries.some(
-    (query) => query.isPending || query.isLoading,
+    (query, index) => documents[index].status === "processed" && (query.isPending || query.isLoading),
   );
 
   return (
@@ -268,7 +277,11 @@ export function DocumentExtractionDashboard({
 
               let status: ExtractionStatus = "not_started";
 
-              if (query?.isPending || query?.isLoading) {
+              if (document.status === "failed" || document.status === "unreadable") {
+                status = "failed";
+              } else if (document.status !== "processed") {
+                status = "pending";
+              } else if (query?.isPending || query?.isLoading) {
                 status = "pending";
               } else if (query?.isError) {
                 status = "unavailable";

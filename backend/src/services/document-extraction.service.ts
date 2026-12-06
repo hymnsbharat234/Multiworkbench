@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 import { DocumentModel } from "../models/document.model.js";
 import { DocumentExtractionModel } from "../models/document-extraction.model.js";
+import { ApiError } from "../utils/api-error.js";
 
 import { analyzeDocuments } from "../ai/ai.service.js";
 import { analyzeInBatches } from "../ai/batch-analysis.service.js";
@@ -81,12 +82,16 @@ export async function extractDocumentIndependently(
 
   const document = await DocumentModel.findOne({
     _id: input.documentId,
-    status: "processed",
   }).lean();
 
   if (!document) {
-    throw new Error(
-      "Document not found or document has not been processed successfully",
+    throw new ApiError(404, "Document not found");
+  }
+
+  if (document.status !== "processed") {
+    throw new ApiError(
+      409,
+      "Document processing has not completed successfully. Check the document status and upload a readable copy if processing failed.",
     );
   }
 

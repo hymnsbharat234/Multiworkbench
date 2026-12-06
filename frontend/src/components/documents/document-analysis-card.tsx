@@ -101,6 +101,8 @@ export function DocumentAnalysisCard({ document }: DocumentAnalysisCardProps) {
           <DocumentExtractionPanel
             documentId={documentId}
             filename={filename}
+            documentStatus={document.status}
+            processingError={document.errorMessage}
           />
         </div>
       </article>

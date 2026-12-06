@@ -2,6 +2,7 @@ import express from "express";
 import type { Server } from "node:http";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { DocumentExtractionModel } from "../src/models/document-extraction.model.js";
+import { DocumentModel } from "../src/models/document.model.js";
 import extractionRoutes from "../src/routes/document-extraction.routes.js";
 import { errorMiddleware } from "../src/middleware/error.middleware.js";
 
@@ -48,6 +49,22 @@ describe("document extraction API", () => {
     expect((await fetch(`${baseUrl}/invalid`)).status).toBe(400);
     expect((await fetch(`${baseUrl}/invalid/extract`, { method: "POST" })).status).toBe(400);
     expect(findOne).not.toHaveBeenCalled();
+  });
+
+  it("returns a conflict when the document failed initial processing", async () => {
+    vi.spyOn(DocumentModel, "findOne").mockReturnValue({ lean: async () => ({ _id: documentId, status: "failed", errorMessage: "bad XRef entry" }) } as never);
+    const extractionLookup = vi.spyOn(DocumentExtractionModel, "findOne");
+    const response = await fetch(`${baseUrl}/${documentId}/extract`, { method: "POST" });
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ success: false, message: expect.stringContaining("processing has not completed successfully") });
+    expect(extractionLookup).not.toHaveBeenCalled();
+  });
+
+  it("returns 404 when extracting a missing document", async () => {
+    vi.spyOn(DocumentModel, "findOne").mockReturnValue({ lean: async () => null } as never);
+    const response = await fetch(`${baseUrl}/${documentId}/extract`, { method: "POST" });
+    expect(response.status).toBe(404);
+    expect(await response.json()).toMatchObject({ success: false, message: "Document not found" });
   });
 
   it("keeps database failures as server errors", async () => {

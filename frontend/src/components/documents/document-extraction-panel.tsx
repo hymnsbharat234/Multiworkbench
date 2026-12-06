@@ -4,21 +4,26 @@ import {
   useDocumentExtraction,
   useExtractDocument,
 } from "@/hooks/documents/use-document-extraction";
+import type { DocumentStatus } from "@/types/document.types";
 
 interface DocumentExtractionPanelProps {
   documentId: string;
   filename: string;
+  documentStatus: DocumentStatus;
+  processingError?: string;
 }
 
 export function DocumentExtractionPanel({
   documentId,
   filename,
+  documentStatus,
+  processingError,
 }: DocumentExtractionPanelProps) {
   const {
     data: extraction,
     isLoading,
     error: queryError,
-  } = useDocumentExtraction(documentId);
+  } = useDocumentExtraction(documentId, documentStatus === "processed");
 
   const extractMutation = useExtractDocument();
 
@@ -32,6 +37,23 @@ export function DocumentExtractionPanel({
       },
     });
   };
+
+  if (documentStatus !== "processed") {
+    const failed = documentStatus === "failed" || documentStatus === "unreadable";
+    return (
+      <div role={failed ? "alert" : undefined} className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <p className="font-medium">
+          {failed ? "Document processing failed" : "Document processing is not complete"}
+        </p>
+        {processingError && <p className="mt-1 break-words">{processingError}</p>}
+        <p className="mt-1">
+          {failed
+            ? "Upload a readable copy before starting independent analysis."
+            : "Independent analysis is available after processing completes."}
+        </p>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (
